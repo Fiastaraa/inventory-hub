@@ -1,0 +1,21 @@
+@"
+# Dependencies
+backend/node_modules/
+
+# Build
+backend/dist/
+
+# Environment
+backend/.env
+
+# Logs
+*.log
+
+# VS Code
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+"@ | Out-File -Encoding utf8 .gitignore
