@@ -12,6 +12,13 @@ router.get("/hello", hello);
 
 router.get("/profile/:name", profile);
 
+router.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "Inventory API berjalan",
+  });
+});
+
 router.post("/login", login);
 
 export default router;
