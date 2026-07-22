@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import prisma from "../prisma/client";
 
 // =========================
@@ -6,7 +6,8 @@ import prisma from "../prisma/client";
 // =========================
 export const createUser = async (
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction
 ): Promise<void> => {
   try {
     const { name, email } = req.body;
@@ -45,13 +46,9 @@ export const createUser = async (
       message: "User berhasil dibuat.",
       data: user,
     });
-  } catch (error) {
-    console.error(error);
+    } catch (err) {
+      next(err);
 
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
   }
 };
 
@@ -60,8 +57,9 @@ export const createUser = async (
 // =========================
 export const getUsers = async (
   req: Request,
-  res: Response
-): Promise<void> => {
+  res: Response,
+  next: NextFunction
+): Promise<void> =>  {
   try {
     const users = await prisma.user.findMany({
       include: {
@@ -73,12 +71,7 @@ export const getUsers = async (
       success: true,
       data: users,
     });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+  } catch (err) {
+    next(err);
   }
 };

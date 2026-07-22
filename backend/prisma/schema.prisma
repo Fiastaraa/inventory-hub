@@ -8,10 +8,15 @@ datasource db {
 }
 
 model User {
-  id       Int       @id @default(autoincrement())
-  name     String
-  email    String    @unique
-  products Product[]
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+
+  points    Int       @default(0)
+
+  createdAt DateTime  @default(now())
+
+  products  Product[]
 }
 
 model Product {

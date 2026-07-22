@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import prisma from "../prisma/client";
 
 // ============================================
@@ -6,7 +6,8 @@ import prisma from "../prisma/client";
 // ============================================
 export const createProduct = async (
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction
 ): Promise<void> => {
   try {
     const { name, price, stock, userId } = req.body;
@@ -24,7 +25,6 @@ export const createProduct = async (
       return;
     }
 
-    // Cek apakah user ada
     const existingUser = await prisma.user.findUnique({
       where: {
         id: Number(userId),
@@ -56,34 +56,21 @@ export const createProduct = async (
       message: "Product berhasil ditambahkan.",
       data: product,
     });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+  } catch (err) {
+    next(err);
   }
 };
-
-
 
 // ============================================
 // GET ALL PRODUCTS
 // ============================================
 export const getProducts = async (
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction
 ): Promise<void> => {
   try {
-    const {
-      search,
-      minPrice,
-      sortBy,
-      order,
-      take,
-      skip,
-    } = req.query;
+    const { search, minPrice, sortBy, order, take, skip } = req.query;
 
     const products = await prisma.product.findMany({
       where: {
@@ -107,15 +94,13 @@ export const getProducts = async (
 
       orderBy: sortBy
         ? {
-            [String(sortBy)]:
-              order === "desc" ? "desc" : "asc",
+            [String(sortBy)]: order === "desc" ? "desc" : "asc",
           }
         : {
             createdAt: "desc",
           },
 
       take: Number(take) || 10,
-
       skip: Number(skip) || 0,
     });
 
@@ -139,36 +124,29 @@ export const getProducts = async (
     res.status(200).json({
       success: true,
       message: "Berhasil mengambil data product.",
-
       pagination: {
         take: Number(take) || 10,
         skip: Number(skip) || 0,
         totalData,
       },
-
       data: products,
     });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+  } catch (err) {
+    next(err);
   }
 };
 
-
-
+// ============================================
 // GET PRODUCT BY ID
+// ============================================
 export const getProduct = async (
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction
 ): Promise<void> => {
   try {
     const id = Number(req.params.id);
 
-    // Validasi ID
     if (isNaN(id)) {
       res.status(400).json({
         success: false,
@@ -181,7 +159,6 @@ export const getProduct = async (
       where: { id },
     });
 
-    // Data tidak ditemukan
     if (!product) {
       res.status(404).json({
         success: false,
@@ -195,25 +172,22 @@ export const getProduct = async (
       message: "Berhasil mengambil product.",
       data: product,
     });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+  } catch (err) {
+    next(err);
   }
 };
 
+// ============================================
 // UPDATE PRODUCT
+// ============================================
 export const updateProduct = async (
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction
 ): Promise<void> => {
   try {
     const id = Number(req.params.id);
 
-    // Validasi ID
     if (isNaN(id)) {
       res.status(400).json({
         success: false,
@@ -224,7 +198,6 @@ export const updateProduct = async (
 
     const { name, price, stock, userId } = req.body;
 
-    // Validasi body
     if (!name || price === undefined || stock === undefined) {
       res.status(400).json({
         success: false,
@@ -233,7 +206,6 @@ export const updateProduct = async (
       return;
     }
 
-    // Cek data
     const existingProduct = await prisma.product.findUnique({
       where: { id },
     });
@@ -261,25 +233,22 @@ export const updateProduct = async (
       message: "Product berhasil diperbarui.",
       data: product,
     });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+  } catch (err) {
+    next(err);
   }
 };
 
+// ============================================
 // DELETE PRODUCT
+// ============================================
 export const deleteProduct = async (
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction
 ): Promise<void> => {
   try {
     const id = Number(req.params.id);
 
-    // Validasi ID
     if (isNaN(id)) {
       res.status(400).json({
         success: false,
@@ -288,7 +257,6 @@ export const deleteProduct = async (
       return;
     }
 
-    // Cek data
     const existingProduct = await prisma.product.findUnique({
       where: { id },
     });
@@ -309,12 +277,7 @@ export const deleteProduct = async (
       success: true,
       message: "Product berhasil dihapus.",
     });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+  } catch (err) {
+    next(err);
   }
 };
