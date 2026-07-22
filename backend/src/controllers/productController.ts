@@ -1,19 +1,40 @@
 import { Request, Response } from "express";
 import prisma from "../prisma/client";
 
+// ============================================
 // CREATE PRODUCT
+// ============================================
 export const createProduct = async (
   req: Request,
   res: Response
 ): Promise<void> => {
   try {
-    const { name, price, stock, category } = req.body;
+    const { name, price, stock, userId } = req.body;
 
-    // Validasi body
-    if (!name || price === undefined || stock === undefined) {
+    if (
+      !name ||
+      price === undefined ||
+      stock === undefined ||
+      userId === undefined
+    ) {
       res.status(400).json({
         success: false,
-        message: "Name, price, dan stock wajib diisi.",
+        message: "Name, price, stock, dan userId wajib diisi.",
+      });
+      return;
+    }
+
+    // Cek apakah user ada
+    const existingUser = await prisma.user.findUnique({
+      where: {
+        id: Number(userId),
+      },
+    });
+
+    if (!existingUser) {
+      res.status(404).json({
+        success: false,
+        message: "User tidak ditemukan.",
       });
       return;
     }
@@ -23,7 +44,10 @@ export const createProduct = async (
         name,
         price: Number(price),
         stock: Number(stock),
-        category,
+        userId: Number(userId),
+      },
+      include: {
+        user: true,
       },
     });
 
@@ -42,78 +66,84 @@ export const createProduct = async (
   }
 };
 
+
+
+// ============================================
 // GET ALL PRODUCTS
+// ============================================
 export const getProducts = async (
   req: Request,
   res: Response
 ): Promise<void> => {
   try {
-    // ===========================
-    // Query Parameter
-    // ===========================
-    const { category, search } = req.query;
+    const {
+      search,
+      minPrice,
+      sortBy,
+      order,
+      take,
+      skip,
+    } = req.query;
 
-    const page = Number(req.query.page) || 1;
-    const limit = Number(req.query.limit) || 10;
-
-    const skip = (page - 1) * limit;
-
-    // ===========================
-    // Ambil Data
-    // ===========================
     const products = await prisma.product.findMany({
       where: {
-        ...(category && {
-          category: String(category),
-        }),
-
         ...(search && {
           name: {
             contains: String(search),
             mode: "insensitive",
           },
         }),
+
+        ...(minPrice && {
+          price: {
+            gte: Number(minPrice),
+          },
+        }),
       },
 
-      orderBy: {
-        createdAt: "desc",
+      include: {
+        user: true,
       },
 
-      skip,
+      orderBy: sortBy
+        ? {
+            [String(sortBy)]:
+              order === "desc" ? "desc" : "asc",
+          }
+        : {
+            createdAt: "desc",
+          },
 
-      take: limit,
+      take: Number(take) || 10,
+
+      skip: Number(skip) || 0,
     });
 
-    // ===========================
-    // Hitung Total Data
-    // ===========================
     const totalData = await prisma.product.count({
       where: {
-        ...(category && {
-          category: String(category),
-        }),
-
         ...(search && {
           name: {
             contains: String(search),
             mode: "insensitive",
           },
         }),
+
+        ...(minPrice && {
+          price: {
+            gte: Number(minPrice),
+          },
+        }),
       },
     });
 
-    // ===========================
-    // Response
-    // ===========================
     res.status(200).json({
       success: true,
       message: "Berhasil mengambil data product.",
 
       pagination: {
-        currentPage: page,
-        limit,
+        take: Number(take) || 10,
+        skip: Number(skip) || 0,
         totalData,
-        totalPage: Math.ceil(totalData / limit),
       },
 
       data: products,
@@ -127,6 +157,8 @@ export const getProducts = async (
     });
   }
 };
+
+
 
 // GET PRODUCT BY ID
 export const getProduct = async (
@@ -190,7 +222,7 @@ export const updateProduct = async (
       return;
     }
 
-    const { name, price, stock, category } = req.body;
+    const { name, price, stock, userId } = req.body;
 
     // Validasi body
     if (!name || price === undefined || stock === undefined) {
@@ -220,7 +252,7 @@ export const updateProduct = async (
         name,
         price: Number(price),
         stock: Number(stock),
-        category,
+        userId: Number(userId),
       },
     });
 
