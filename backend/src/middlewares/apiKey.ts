@@ -10,6 +10,7 @@ export const apiKey = (
   if (key !== "DW66") {
     const err: any = new Error("Invalid API Key");
     err.status = 401;
+
     return next(err);
   }
 

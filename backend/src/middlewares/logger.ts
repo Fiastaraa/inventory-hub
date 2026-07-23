@@ -5,9 +5,8 @@ export const logger = (
   res: Response,
   next: NextFunction
 ) => {
-
   console.log(
-    `[${new Date().toISOString()}] ${req.method} ${req.url}`
+    `[${new Date().toISOString()}] ${req.method} ${req.originalUrl}`
   );
 
   next();
