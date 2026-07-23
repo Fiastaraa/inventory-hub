@@ -75,3 +75,15 @@ export const getUsers = async (
     next(err);
   }
 };
+
+export const profile = async (
+  req: Request,
+  res: Response
+) => {
+
+    res.json({
+        success:true,
+        data:req.user
+    });
+
+};
