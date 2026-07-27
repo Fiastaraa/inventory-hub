@@ -1,12 +1,21 @@
-@"
 # Dependencies
-backend/node_modules/
-
-# Build
-backend/dist/
+node_modules/
 
 # Environment
-backend/.env
+.env
+
+# Build
+dist/
+
+# Prisma
+/src/generated/prisma
+
+# Coverage
+coverage/
+
+# Uploads
+public/uploads/*
+!public/uploads/.gitkeep
 
 # Logs
 *.log
@@ -18,4 +27,3 @@ backend/.env
 # OS
 .DS_Store
 Thumbs.db
-"@ | Out-File -Encoding utf8 .gitignore
